@@ -34,14 +34,19 @@
 
 **Summary:** 24 passed, 2 failed (T11, T23).
 
-## Browser tests
-| ID | Test case | Expected | Actual | Result |
+## Browser and Frontend Verification
+
+The frontend was checked in a browser to verify basic user-interface behaviour and form validation. The following observations were recorded.
+
+| ID | Test case | Expected result | Observed result | Status |
 |---|---|---|---|---|
-| U01 | SOS history with location | Location link shown | Seen in screenshot | Pass |
-| U02 | SOS history without location | "No location" | Seen in screenshot | Pass |
-| U03 | Submit empty contact form | Browser blocks it | "Please fill out this field" seen in screenshot | Pass |
-| U04 | Deny location permission, then SOS | Alert saved without location | | Not run |
-| U05 | SOS email reaches a contact | Email received | | Not run |
-| U06 | Let the countdown expire on screen | Missed warning shown | | Not run |
-| U07 | Refresh during a check-in | Timer does not reset | | Not run |
-| U08 | Log out, then open `/` | Login page | | Not run |
+| B01 | View SOS history with location data | A location link should be displayed for alerts containing coordinates. | Location link was visible in the browser screenshot. | Pass |
+| B02 | View SOS history without location data | The interface should display "No location" when coordinates are unavailable. | "No location" was visible in the browser screenshot. | Pass |
+| B03 | Submit the contact form without filling required fields | Browser validation should prevent submission and display a required-field message. | Browser displayed "Please fill out this field." | Pass |
+| B04 | Deny browser location permission and trigger SOS | SOS alert should be saved without location information. | Not verified. | Not tested |
+| B05 | Verify SOS email notification | An SOS notification email should reach the configured trusted contact. | Not verified because the real Gmail account was not used. | Not tested |
+| B06 | Allow a safety check-in countdown to expire | The interface should display the missed check-in status or warning. | Not verified. | Not tested |
+| B07 | Refresh the page during an active check-in | The active session should retain its correct state after refreshing. | Not verified. | Not tested |
+| B08 | Log out and access the application root route | The application should redirect the logged-out user to the login page. | Not verified. | Not tested |
+
+**Note:** Browser verification was limited to the observations recorded above. Tests marked "Not tested" were not included in the completed browser checks and should not be considered passed.
