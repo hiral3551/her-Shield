@@ -1,42 +1,79 @@
-# Code-Zero Usage Report
+# Code0 Usage Report
 
-## Project
+## Project: HerShield Lite
 
-HerShield Lite is a MERN stack safety-assistance prototype. This report records Code-Zero's assistance with understanding, reviewing, fixing and checking the project. Code-Zero did not create the original application.
+HerShield Lite is a MERN stack safety-assistance application designed to help users manage trusted contacts, send emergency SOS alerts and maintain safety check-ins.
 
-## Development and review assistance
+I used Code0 during development to understand parts of the application, review existing code, identify bugs, improve backend functionality and assist with testing.
 
-| Area | Assistance provided |
+The original application was developed by me. Code0 was used as a development assistant, not to generate the entire project.
+
+## 1. Development Activities Using Code0
+
+| No. | Development Activity | How Code0 Helped | Changes / Outcome |
+|---|---|---|---|
+| 1 | JWT Authentication | Helped identify an authentication issue where a user with a deleted account could potentially continue using an existing JWT. | Added a user-existence check in the authentication middleware so deleted accounts cannot continue accessing protected routes. |
+| 2 | SOS Alert Handling | Helped review the SOS controller and identify an issue with the order of user lookup and alert creation. | Reviewed the request flow and identified the need to validate the user before creating an alert. The controller-level change was not independently confirmed; deleted-account access is covered by authentication middleware. |
+| 3 | Safety Check-in Expiry | Helped investigate problems with expired safety sessions and status transitions. | Reviewed the expiry logic and implemented the missed-session timestamp correction. The latest test documentation records the regression fix. |
+| 4 | Backend Validation | Helped review contact API validation and identify cases where empty updates could return misleading success responses. | Updated the contact update logic to reject requests containing no supported, non-empty fields with HTTP 400. |
+| 5 | Code Quality and Testing | Helped review backend dependencies, test coverage and potential edge cases. | Identified dependency and testing improvements, reviewed the backend test suite and documented the remaining testing limitations. |
+
+## 2. Verification and Testing
+
+After making the changes, the implementation was checked against the backend test suite.
+
+The latest documented test run recorded:
+
+- **Total tests:** 20
+- **Passed:** 20
+- **Failed:** 0
+- **Node.js version:** 22.16.0
+
+The following areas were covered:
+
+| Area | Verification |
 |---|---|
-| Project walkthrough | Explained the frontend and backend folder structures, React pages/components, Express routes, Mongoose models, and the React-to-API-to-MongoDB request flow. |
-| Backend review | Reviewed route validation, HTTP status codes, async/database error handling, and user-scoped database queries. |
-| Authentication | Traced bcrypt password hashing/comparison, JWT creation and verification, token storage, and protected routes. |
-| Bug and quality reviews | Reviewed component behavior, API calls, location handling, MongoDB use, dependencies, project structure and missing tests. Produced a manual test checklist. |
-| JWT middleware | Added a MongoDB user-existence check after JWT verification; protected requests for deleted or unknown accounts return 401. |
-| SOS creation | Checked that the account exists before inserting an SOS alert, preventing alerts from being created for missing users. |
-| Safety sessions | Ensured expiry records `status: missed` and `completedAt` together. Session transitions use an `active` status condition so completed or missed sessions are not overwritten. |
-| Contact updates | Added HTTP 400 validation for empty, unsupported-only, and blank/non-string supported-field update bodies before any update is attempted. |
-| Check-in refresh behavior | Made the missed-session notice derive from session history so it remains visible after a page refresh. |
-| Email dependency and documentation | Declared Nodemailer in the server package and updated setup/known-limitations notes to match the code. |
+| Authentication | Registration, login, password hashing, JWT creation and deleted-account handling. |
+| Contact Management | Schema validation, invalid updates and user-specific contact updates. |
+| SOS Alerts | Latitude validation, coordinate validation and deleted-account handling. |
+| Safety Check-ins | Allowed durations, session creation, duplicate active sessions and missed-session timestamps. |
 
-## Verification performed
+The test suite uses Node.js's built-in test runner and controlled database test doubles for controller testing.
 
-| Check | Result |
-|---|---|
-| Frontend production build | `npm run build` succeeded after the check-in refresh change. |
-| Backend syntax | `node --check` succeeded for all 17 backend JavaScript source files. |
-| T11 empty/invalid contact update | Focused controller checks returned 400 and confirmed no database update call was made. |
-| T23 missed-session timestamp | Focused model/controller checks confirmed expiry and missed transitions set `completedAt`; already terminal sessions remained unchanged. |
-| Additional backend edge checks | Mocked checks covered invalid/expired JWTs, user-scoped contact queries, missing-contact deletion, multiple SOS requests, completing a missed session, and starting a session after completion. |
-| Dependency audit | Root package reported no advisories. Server reported two critical production advisories and two moderate development advisories; client reported one high and one moderate production advisory. Suggested production fixes are major upgrades requiring Node 20+, while the project documentation currently states Node 18+. No audit-driven upgrades were made. |
+# Screenshot
 
-Focused checks used model stubs; they are not live MongoDB integration tests. The server package currently has no automated test script. Existing test results in `TESTING.md` describe a separate earlier run against a copy of the project and should not be read as a current end-to-end run.
+- TESTS USING CODEZERO (screenshots/test.png)
 
-## Still requires manual verification
+## 3. Independent Verification and Understanding
 
-- Connect the configured MongoDB instance and exercise the API against it.
-- Send a real SOS email using configured Gmail credentials.
-- In a browser, deny location permission and confirm the SOS is recorded without coordinates.
-- Observe a check-in expire, refresh during an active check-in, and confirm the countdown/warning behavior.
-- Log out and confirm navigation to login and blocked dashboard access.
+I reviewed the application changes and the available test results to understand how the fixes affect the existing functionality.
+
+The main areas checked were:
+
+1. **Authentication:** Verified through the authentication test coverage that protected requests reject deleted accounts.
+2. **Contact Management:** Checked that empty or unsupported contact updates are rejected instead of returning a misleading success response.
+3. **Safety Check-ins:** Reviewed the expiry logic to understand how overdue sessions transition to the missed status and record their completion timestamp.
+4. **SOS Functionality:** Reviewed the validation flow to understand how user authentication and location validation protect the alert functionality.
+5. **Backend Testing:** Reviewed the test output and confirmed that the documented latest run completed with 20 passing tests and no failures.
+
+These checks helped me understand the changes rather than relying only on the code suggested by the AI assistant.
+
+## 4. Testing Limitations
+
+Although the backend tests cover important application logic, some areas still have limitations:
+
+- The tests do not connect to the actual MongoDB Atlas database.
+- Real SOS email delivery is not tested.
+- The React frontend and browser workflows are not covered by the backend automated tests.
+- Full end-to-end testing against a live database has not been performed.
+
+These limitations are documented so that the current testing coverage is clear.
+
+## 5. Conclusion
+
+Using Code0 helped me approach debugging and code review more systematically. It was useful for identifying issues, understanding existing backend logic and improving the implementation.
+
+I also reviewed the suggested changes and their corresponding test coverage to understand what was changed and why.
+
+This experience helped me improve my understanding of authentication, API validation, database operations, error handling and backend testing while developing HerShield Lite.
 
