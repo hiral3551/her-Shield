@@ -2,59 +2,150 @@
 
 *Your safety, just one step away.*
 
-HerShield Lite is a MERN stack safety-assistance prototype that keeps trusted contacts, SOS alerts and timed check-ins in one place.
+HerShield Lite is a MERN stack safety-assistance application designed to help users stay connected with trusted contacts during emergencies. It brings SOS alerts, location sharing and timed safety check-ins together in one place.
 
-> **This is not an emergency service.** SOS tries to email your trusted contacts, but delivery is not guaranteed. In danger, call your local emergency number (112 in India).
+> **Disclaimer:** HerShield Lite is a student project and is not a replacement for emergency services. SOS email delivery depends on the configured email service and is not guaranteed. In an emergency in India, call 112.
 
 ## Screenshots
 
 ### Dashboard
-![Dashboard with SOS button, contact and alert counts, and safety status](screenshots/dashboard.png)
+![HerShield Dashboard](screenshots/dashboard.png)
 
-### Emergency history
-![SOS alert history with status and location links (coordinates blurred)](screenshots/history.png)
+### Emergency History
+![Emergency History](screenshots/history.png)
 
-### Trusted contacts
-![Trusted contacts form and contact cards](screenshots/contacts.png)
+### Trusted Contacts
+![Trusted Contacts](screenshots/contacts.png)
 
 ## Features
-- Registration and login with bcryptjs password hashing and one-day JWTs
-- Add, edit and delete trusted contacts
-- SOS button that records an alert, attaches your location if allowed and emails your contacts
-- WhatsApp, SMS and call-112 links after an SOS
-- 5, 10 and 15-minute safety check-ins
-- Dashboard and history of alerts and check-ins
 
-## Tech stack
-| Layer | Tools |
+- **User Authentication:** Register and log in securely using password hashing and JWT authentication.
+- **Trusted Contacts:** Add, edit and delete emergency contacts.
+- **SOS Alerts:** Send an SOS alert and save the emergency record.
+- **Location Sharing:** Attach the user's location to an SOS alert when browser location permission is available.
+- **Emergency Notifications:** Send SOS email notifications to configured trusted contacts.
+- **Quick Emergency Actions:** Access WhatsApp, SMS and emergency calling options after triggering SOS.
+- **Safety Check-ins:** Start 5, 10 or 15-minute check-ins and track their status.
+- **Dashboard:** View safety status, recent activity and alert information.
+- **Emergency History:** Review previous SOS alerts and check-in records.
+
+## Technology Stack
+
+| Layer | Technologies |
 |---|---|
 | Frontend | React 18, React Router, Axios, Vite |
-| Backend | Node.js, Express 5 |
-| Database | MongoDB with Mongoose |
-| Auth and email | JWT, bcryptjs, Nodemailer (Gmail) |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs |
+| Email | Nodemailer, Gmail SMTP |
+| Development | Nodemon, dotenv, CORS |
+| Testing | Node.js built-in test runner |
 
-## Getting started
-You need Node.js 18 or later, MongoDB (local or Atlas) and, for SOS emails, a Gmail account with an app password.
+## Application Architecture
 
-Create `HerShield-Lite/server/.env`:
+The application follows a simple client-server architecture.
 
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=a_long_random_string
-EMAIL_USER=your_address@gmail.com
-EMAIL_PASS=your_gmail_app_password
+```text
+           React Frontend
+                 |
+                 | Axios API requests
+                 |
+           Express Backend
+                 |
+          Authentication
+             Middleware
+                 |
+             Controllers
+                 |
+              Mongoose
+                 |
+              MongoDB
+                 
+        Nodemailer → Gmail SMTP
 ```
 
-Start the backend:
+The frontend communicates with the backend through REST APIs. Protected routes use JWT authentication, and Mongoose handles communication with MongoDB.
+
+## Project Structure
+
+```text
+her-Shield/
+│
+├── HerShield-Lite/
+│   ├── client/
+│   │   └── src/
+│   │       ├── components/
+│   │       ├── pages/
+│   │       ├── App.jsx
+│   │       └── api.js
+│   │
+│   └── server/
+│       ├── config/
+│       ├── controllers/
+│       ├── middleware/
+│       ├── models/
+│       ├── routes/
+│       ├── utils/
+│       └── server.js
+│
+├── HerShield-docs/
+│   ├── TESTING.md
+│   └── CODE0_REPORT.md
+│
+├── screenshots/
+│   ├── dashboard.png
+│   ├── history.png
+│   └── contacts.png
+│
+├── .github/
+│   └── workflows/
+│
+└── README.md
+```
+
+## Installation and Setup
+
+### Prerequisites
+
+- Node.js 18 or later
+- MongoDB (local installation or MongoDB Atlas)
+- Gmail account with an app password (required for email notifications)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/hiral3551/her-Shield.git
+cd her-Shield
+```
+
+### 2. Configure the backend
 
 ```bash
 cd HerShield-Lite/server
 npm install
+```
+
+Create a `.env` file inside the `server` directory:
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secret_key
+EMAIL_USER=your_gmail_address
+EMAIL_PASS=your_gmail_app_password
+```
+
+Use your own credentials. Do not upload the `.env` file to GitHub.
+
+### 3. Start the backend
+
+```bash
 npm run dev
 ```
 
-Start the frontend in a second terminal:
+### 4. Start the frontend
+
+Open another terminal:
 
 ```bash
 cd HerShield-Lite/client
@@ -62,77 +153,88 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Vite forwards `/api` requests to port 5000. With Atlas, add your IP address to the network access list.
+Open the application at:
 
-## Project structure
-```
-HerShield-Lite/client/src/
-  components/SosButton.jsx
-  pages/          Auth, Dashboard, Contacts, CheckIn, History
-  App.jsx         routes and protected layout
-  api.js          Axios client and useFetch hook
-HerShield-Lite/server/
-  config/         database connection
-  controllers/    request logic
-  middleware/     JWT and account check
-  models/         User, Contact, Alert, SafetySession
-  routes/         Express routers
-  utils/mail.js   SOS email
-  server.js
+```text
+http://localhost:5173
 ```
 
-## How it works
-React → Axios (with Bearer token) → Express route → auth middleware → controller → Mongoose → MongoDB
+The Vite development server forwards `/api` requests to the backend running on port 5000.
 
-## API
-All routes except register and login need `Authorization: Bearer <token>`.
+## API Overview
 
-| Method | Route | Purpose |
+All protected endpoints require a valid JWT in the Authorization header.
+
+| Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/auth/register`, `/api/auth/login` | Create an account or log in |
-| GET | `/api/auth/me` | Current user |
-| GET, POST | `/api/contacts` | List or add contacts |
-| PUT, DELETE | `/api/contacts/:id` | Edit or delete a contact |
-| GET, POST | `/api/alerts` | List alerts or send an SOS |
-| POST | `/api/safety/start` | Start a check-in |
-| GET | `/api/safety`, `/api/safety/active` | History or active check-in |
-| PUT | `/api/safety/:id/complete`, `/api/safety/:id/missed` | Close a check-in |
-| GET | `/api/dashboard` | Counts and recent activity |
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Log in |
+| GET | `/api/auth/me` | Get current user |
+| GET, POST | `/api/contacts` | View and add contacts |
+| PUT, DELETE | `/api/contacts/:id` | Update or delete contacts |
+| GET, POST | `/api/alerts` | View alerts or trigger SOS |
+| POST | `/api/safety/start` | Start a safety check-in |
+| GET | `/api/safety` | View check-in history |
+| GET | `/api/safety/active` | View active check-in |
+| PUT | `/api/safety/:id/complete` | Complete a check-in |
+| PUT | `/api/safety/:id/missed` | Update check-in status |
+| GET | `/api/dashboard` | View dashboard information |
 
-## Use of Code-Zero
-Code-Zero was used as an AI coding assistant to review and improve this project.
+## Testing
 
-| Task | What Code-Zero did |
-|---|---|
-| Project analysis | Explained the folders, components, routes, models and data flow |
-| Backend review | Checked validation, status codes and error handling |
-| Authentication analysis | Traced password hashing, JWT creation and protected routes |
-| Bug review | Listed frontend, database, location and communication problems |
-| Code quality review | Suggested refactoring, missing validations and manual test cases |
-| JWT fix | Made the middleware reject tokens for accounts that no longer exist |
-| SOS and check-in fixes | Reported changes to the SOS controller and missed-session handling (not present in this copy of the code) |
-| Verification | Reported a successful frontend build; the backend could not connect to MongoDB Atlas |
+The backend includes automated tests using Node.js's built-in test runner.
 
-The project's earlier README also notes that the first version was generated with Claude.
-
-## Automated backend tests
-
-The backend includes 20 automated tests using Node.js's built-in test runner. They cover authentication, contact validation and updates, SOS input validation, and safety check-in behavior.
-
-Run them with:
+Run the tests from the server directory:
 
 ```bash
-cd HerShield-Lite/server
-npm install
 npm test
 ```
 
-GitHub Actions runs the same test suite on pushes and pull requests. See [TESTING.md](TESTING.md) for coverage, the latest result, and testing limitations. These are controller/unit tests with database methods isolated by test doubles; they do not replace live-database integration or browser end-to-end testing.
+The test suite covers authentication, contact operations, SOS validation and safety check-in behaviour.
 
-## Known limitations
-- `nodemailer` is not listed in `server/package.json`, hence the extra install step.
-- The SOS controller saves the alert before looking up the user (the middleware checks the account first).
-- Overdue check-ins are marked missed only when the app next reads them, without setting `completedAt`.
-- No full live-database integration tests, browser end-to-end tests, login rate limiting or background tracking.
-- The token is stored in `localStorage`, which is exposed if the site has an XSS flaw.
-- Location needs localhost or HTTPS.
+GitHub Actions is configured to run the backend test suite on pushes and pull requests.
+
+For detailed test cases, results and known testing limitations, see:
+
+[HerShield Testing Documentation](HerShield-docs/TESTING.md)
+
+## Use of Code0
+
+Code0 VS Code Extension was used during development as an AI-assisted coding and debugging tool.
+
+Some of the activities included:
+
+1. **Project Understanding:** Helped review the project structure, frontend components, backend routes, controllers and database models.
+2. **Authentication Review:** Assisted in examining JWT authentication and handling requests from deleted user accounts.
+3. **Backend Debugging:** Helped identify and address issues involving SOS alert handling, contact validation and safety check-in expiry.
+4. **Testing Assistance:** Helped review API behaviour, identify edge cases and check test results.
+5. **Code Review:** Assisted in reviewing error handling, validation and overall code organisation.
+
+I reviewed the suggested changes and used code inspection and testing to understand their effect on the application.
+
+For a more detailed record of Code0's involvement and verification, see:
+
+[Code0 Usage Report](HerShield-docs/CODE0_REPORT.md)
+
+## Known Limitations
+
+- SOS email delivery depends on valid Gmail SMTP credentials and network availability.
+- Live email delivery and the complete MongoDB Atlas workflow have not been established by the automated backend tests.
+- Full browser end-to-end testing has not been completed.
+- Browser location access requires localhost or HTTPS and user permission.
+- JWT tokens are stored in browser localStorage, so protection against cross-site scripting is important.
+- The application does not provide continuous background location tracking.
+
+## Future Improvements
+
+- Add automated frontend and browser end-to-end tests.
+- Improve session and token security.
+- Add rate limiting to authentication endpoints.
+- Improve emergency notification reliability.
+- Deploy the application for wider testing.
+
+## Author
+
+**Hiral Dhar**
+
+Built as a MERN stack project to practise full-stack development, REST API design, authentication, database integration, debugging and testing.
