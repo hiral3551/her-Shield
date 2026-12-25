@@ -49,4 +49,3 @@ The frontend was checked in a browser to verify basic user-interface behaviour a
 | B07 | Refresh the page during an active check-in | The active session should retain its correct state after refreshing. | Not verified. | Not tested |
 | B08 | Log out and access the application root route | The application should redirect the logged-out user to the login page. | Not verified. | Not tested |
 
-**Note:** Browser verification was limited to the observations recorded above. Tests marked "Not tested" were not included in the completed browser checks and should not be considered passed.
